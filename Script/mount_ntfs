@@ -1,0 +1,26 @@
+#!/bin/bash
+lsblk -f
+
+read -p "Entrez le disque à monter (ex: sdb1) : " disk
+
+# Vérifie que le disque existe
+if [ ! -b "/dev/$disk" ]; then
+    echo "Erreur : /dev/$disk n'existe pas."
+    exit 1
+fi
+# Détermine l'utilisateur
+USER=$(whoami)
+
+# Crée le point de montage si nécessaire
+MOUNT_POINT="/media/$USER/toshiba"
+mkdir -p "$MOUNT_POINT"
+
+# Monte le disque en NTFS
+sudo mount -t ntfs-3g "/dev/$disk" "$MOUNT_POINT"
+
+# Vérifie si le montage a réussi
+if [ $? -eq 0 ]; then
+    echo "Disque /dev/$disk monté avec succès sur $MOUNT_POINT"
+else
+    echo "Erreur lors du montage de /dev/$disk"
+fi
